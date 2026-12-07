@@ -1,0 +1,5 @@
+@import "tailwindcss";
+:root {font-family: Inter, system-ui, sans-serif; color-scheme:dark; background:#0d1117; color:#e2e8f0;}
+body {margin:0; min-width:320px; min-height:100vh;}
+button,select {cursor:pointer;}
+.panel {background:#161f2d; border:1px solid #263244; border-radius:16px; padding:24px; min-width:0;}
