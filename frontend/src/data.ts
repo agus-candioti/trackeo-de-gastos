@@ -1,0 +1,2 @@
+export const money=(value:number)=>new Intl.NumberFormat('es-AR',{style:'currency',currency:'ARS',maximumFractionDigits:0}).format(value)
+export const categories=[{name:'Fijos crédito',color:'#818cf8'},{name:'Cuotas Visa',color:'#60a5fa'},{name:'Cuotas Mastercard',color:'#fbbf24'},{name:'Extraordinarios',color:'#fb7185'},{name:'Patricio Ramos',color:'#c084fc'},{name:'Fijos débito',color:'#2dd4bf'},{name:'Impuestos y ajustes',color:'#94a3b8'}]
