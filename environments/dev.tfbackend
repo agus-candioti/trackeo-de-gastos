@@ -9,4 +9,5 @@ key                   = "dev.tfstate"
 # Authentication
 subscription_id       = "bfbe3671-38d2-4d54-967a-5fa9edbe1550"
 tenant_id             = "e430c2dd-5788-4e04-8b5b-b5acfc692a0c"
-use_azuread_auth      = true
+use_oidc         = true
+use_azuread_auth = true
