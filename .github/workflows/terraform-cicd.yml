@@ -19,22 +19,52 @@ jobs:
     runs-on: ubuntu-latest
 
     steps:
-      - name: Checkout
-        uses: actions/checkout@v4
+      # - name: Clear Git Auth on Runner
+      #   run: |
+      #     git config --system --unset-all http.https://github.com/.extraHeader || true
+      #     git config --global --unset-all http.https://github.com/.extraHeader || true
 
-      - name: Install Terraform
-        uses: hashicorp/setup-terraform@v2
+      - name: Checkout
+        uses: actions/checkout@v7
+
+      # Generate GitHub App Token to Download Modules
+      # - name: Generate GitHub App Token
+      #   id: app-token
+      #   uses: actions/create-github-app-token@v3
+      #   with:
+      #     client-id: ${{ vars.TERRAFORM_MODULE_APP_ID }}
+      #     private-key: ${{ secrets.TERRAFORM_MODULE_PRIVATE_KEY }}
+      #     owner: ${{ github.repository_owner }}
+      #     permission-contents: read
+
+      # - name: Configure Git authentication
+      #   env:
+      #     GH_TOKEN: ${{ steps.app-token.outputs.token }}
+      #   run: gh auth setup-git
+
+      - name: Configure Azure credentials
+        uses: azure/login@v3
         with:
-          terraform_version: 1.7.6
+          client-id: ${{ vars.AZURE_CLIENT_ID }}
+          subscription-id: ${{ vars.AZURE_SUBSCRIPTION_ID }}
+          tenant-id: ${{ vars.AZURE_TENANT_ID }}
+
+      - name: Setup Terraform
+        uses: hashicorp/setup-terraform@v4
+        with:
+          terraform_wrapper: false
 
       - name: Terraform Init
-        run: terraform -chdir=infra init
+        run: terraform init -backend-config=environments/dev.tfbackend
+        working-directory: ./
 
       - name: Terraform Plan
-        run: terraform -chdir=infra plan
+        run: terraform plan -var-file=environments/dev.tfvars
+        working-directory: ./
 
       - name: Terraform Apply
-        run: terraform -chdir=infra apply -auto-approve
+        run: terraform apply -var-file=environments/dev.tfvars -auto-approve
+        working-directory: ./
 
       - name: Deploy Azure Static Web App
         if: ${{ success() }}
