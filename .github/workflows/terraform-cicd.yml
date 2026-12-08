@@ -28,7 +28,7 @@ jobs:
           terraform_wrapper: false
 
       - name: Terraform Init
-        run: terraform init -backend-config="./environments/dev.tfbackend"
+        run: terraform init -backend-config=environments/dev.tfbackend
         working-directory: ./
 
       - name: Terraform Plan
