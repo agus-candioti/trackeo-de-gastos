@@ -9,5 +9,11 @@ resource "azurerm_static_web_app" "finance" {
   tags = {
     environment = "Terraform"
     project     = "Trackeo de Gastos"
+  } 
+
+  lifecycle {
+    ignore_changes = [
+      app_settings
+    ]
   }  
 }

@@ -83,6 +83,19 @@ jobs:
         run: terraform apply -var-file=environments/dev.tfvars -auto-approve
         working-directory: ./
 
+      - name: Configure Static Web App settings
+        env:
+          GOOGLE_CREDENTIALS_JSON: ${{ secrets.GOOGLE_CREDENTIALS_JSON }}
+          GOOGLE_SPREADSHEET_ID: ${{ secrets.GOOGLE_SPREADSHEET_ID }}
+        run: |
+          az staticwebapp appsettings set \
+            --name "${{ vars.SWA_NAME }}" \
+            --resource-group "${{ vars.RESOURCE_GROUP_NAME }}" \
+            --setting-names \
+              "GOOGLE_CREDENTIALS_JSON=$GOOGLE_CREDENTIALS_JSON" \
+              "GOOGLE_SPREADSHEET_ID=$GOOGLE_SPREADSHEET_ID" \
+            --output none        
+
       - name: Deploy Azure Static Web App
         if: ${{ success() }}
         uses: Azure/static-web-apps-deploy@v1
