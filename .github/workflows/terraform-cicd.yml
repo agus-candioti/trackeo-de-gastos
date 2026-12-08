@@ -61,6 +61,16 @@ jobs:
         with:
           terraform_wrapper: false
 
+      # - name: Test Storage Account access
+      #   run: |
+      #     az account show
+
+      #     az storage blob list \
+      #       --account-name "<STORAGE_ACCOUNT_NAME>" \
+      #       --container-name "tfstate" \
+      #       --auth-mode login \
+            # --output table          
+
       - name: Terraform Init
         run: terraform init -backend-config=environments/dev.tfbackend
         working-directory: ./
