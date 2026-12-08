@@ -3,6 +3,13 @@ import { google } from 'googleapis';
 
 const auth = new google.auth.GoogleAuth({
   scopes: ['https://www.googleapis.com/auth/spreadsheets'],
+  ...(process.env.GOOGLE_CREDENTIALS_JSON
+    ? {
+        credentials: JSON.parse(
+          process.env.GOOGLE_CREDENTIALS_JSON
+        ),
+      }
+    : {}),
 });
 
 const sheets = google.sheets({
