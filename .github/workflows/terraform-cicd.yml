@@ -32,11 +32,11 @@ jobs:
         working-directory: ./
 
       - name: Terraform Plan
-        run: terraform plan
+        run: terraform plan -var-file=environments/dev.tfvars
         working-directory: ./
 
       - name: Terraform Apply
-        run: terraform apply -auto-approve
+        run: terraform apply -var-file=environments/dev.tfvars -auto-approve
         working-directory: ./
 
       - name: Deploy Azure Static Web App

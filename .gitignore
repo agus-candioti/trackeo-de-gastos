@@ -1,2 +1,5 @@
 credentials.json
 api/migration-data.json
+terraform.tfstate
+terraform.tfstate.backup
+.terraform*
