@@ -22,19 +22,22 @@ jobs:
       - name: Checkout
         uses: actions/checkout@v4
 
-      - name: Install Terraform
-        uses: hashicorp/setup-terraform@v2
+      - name: Setup Terraform
+        uses: hashicorp/setup-terraform@v4
         with:
-          terraform_version: 1.7.6
+          terraform_wrapper: false
 
       - name: Terraform Init
-        run: terraform -chdir=infra init
+        run: terraform init
+        working-directory: ./
 
       - name: Terraform Plan
-        run: terraform -chdir=infra plan
+        run: terraform plan
+        working-directory: ./
 
       - name: Terraform Apply
-        run: terraform -chdir=infra apply -auto-approve
+        run: terraform apply -auto-approve
+        working-directory: ./
 
       - name: Deploy Azure Static Web App
         if: ${{ success() }}
