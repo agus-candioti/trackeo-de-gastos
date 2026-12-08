@@ -53,3 +53,9 @@ export async function appendRow(
     },
   });
 }
+
+console.log('Google configuration:', {
+    hasCredentials: !!process.env.GOOGLE_CREDENTIALS_JSON,
+    hasSpreadsheetId: !!process.env.GOOGLE_SPREADSHEET_ID,
+    credentialsLength: process.env.GOOGLE_CREDENTIALS_JSON?.length
+});

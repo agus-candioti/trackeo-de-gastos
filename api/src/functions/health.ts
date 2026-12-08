@@ -1,4 +1,3 @@
-
 import {
   app,
   HttpRequest,
@@ -25,7 +24,10 @@ async function health(
       },
     };
   } catch (error) {
-    context.error(error);
+    context.error(
+      'Google Sheets connection failed:',
+      error instanceof Error ? error.message : String(error)
+    );
 
     return {
       status: 503,
