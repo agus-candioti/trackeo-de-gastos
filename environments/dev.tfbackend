@@ -2,7 +2,7 @@
 # Usage: terraform init -backend-config=app-deployment\infsdbx_app001.tfbackend
 
 resource_group_name   = "TDG01"
-storage_account_name  = "tdgtfstate"
+storage_account_name  = "tfstate"
 container_name        = "tfstate"
 key                   = "dev.tfstate"
 
