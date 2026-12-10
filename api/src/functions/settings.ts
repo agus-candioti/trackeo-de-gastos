@@ -1,8 +1,6 @@
-import { app, HttpResponseInit } from '@azure/functions';
-import { google } from 'googleapis';
+import { sheets } from '../repositories/googleSheets';import { app, HttpResponseInit } from '@azure/functions';
 import { randomUUID } from 'crypto';
 import { readRows } from '../repositories/googleSheets';
-const sheets=google.sheets({version:'v4',auth:new google.auth.GoogleAuth({scopes:['https://www.googleapis.com/auth/spreadsheets']})});
 let queue:Promise<unknown>=Promise.resolve();
 app.http('settings',{route:'settings',methods:['GET','PUT'],authLevel:'anonymous',handler:async(req,ctx)=>{
  const run=async():Promise<HttpResponseInit>=>{try{

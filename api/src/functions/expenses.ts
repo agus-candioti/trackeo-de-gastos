@@ -1,7 +1,6 @@
+import { sheets } from '../repositories/googleSheets';
 import { app, HttpResponseInit } from '@azure/functions';
-import { google } from 'googleapis';
 import { randomUUID } from 'crypto';
-const sheets=google.sheets({version:'v4',auth:new google.auth.GoogleAuth({scopes:['https://www.googleapis.com/auth/spreadsheets']})});
 const fields=['id','payment_month','purchase_date','description','amount','currency','category','payment_method','owner','recurring_id','installment_id','notes'] as const;
 const options={currency:['ARS','USD'],category:['Extraordinario','Fijo','Fijo débito','Impuesto','Patricio'],payment_method:['Visa','Mastercard','Debito'],owner:['Agustin','Patricio']};
 function validMonth(v:unknown){return typeof v==='string'&&/^\d{4}-(0[1-9]|1[0-2])$/.test(v)}

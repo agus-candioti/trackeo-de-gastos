@@ -1,7 +1,6 @@
+import { sheets } from '../repositories/googleSheets';
 import { app, HttpResponseInit } from '@azure/functions';
-import { google } from 'googleapis';
 import { randomUUID } from 'crypto';
-const sheets=google.sheets({version:'v4',auth:new google.auth.GoogleAuth({scopes:['https://www.googleapis.com/auth/spreadsheets']})});
 const month=(v:unknown):v is string=>typeof v==='string'&&/^\d{4}-(0[1-9]|1[0-2])$/.test(v);
 const idx=(v:string)=>Number(v.slice(0,4))*12+Number(v.slice(5))-1;
 const fmt=(i:number)=>`${Math.floor(i/12)}-${String(i%12+1).padStart(2,'0')}`;
