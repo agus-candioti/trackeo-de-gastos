@@ -39,17 +39,60 @@ export async function readRows(
   return response.data.values ?? [];
 }
 
+// Each database tab is a fixed-width table beginning in column A.
+const appendWidths = {
+  expenses: 15,
+  income: 9,
+  recurring_expenses: 13,
+  installments: 12,
+  savings_goals: 6,
+  shared_ledger: 12,
+} as const;
+
 export async function appendRow(
-  range: string,
-  values: (string | number | boolean)[]
+  tab: keyof typeof appendWidths,
+  values: readonly unknown[]
 ): Promise<void> {
-  await sheets.spreadsheets.values.append({
-    spreadsheetId: getSpreadsheetId(),
-    range,
-    valueInputOption: 'RAW',
-    insertDataOption: 'INSERT_ROWS',
+  if (values.length !== appendWidths[tab]) {
+    throw new Error('Unexpected row width for ' + tab);
+  }
+  const cells = values.map(value => {
+    if (typeof value === 'number' && Number.isFinite(value)) {
+      return { userEnteredValue: { numberValue: value } };
+    }
+    if (typeof value === 'boolean') {
+      return { userEnteredValue: { boolValue: value } };
+    }
+    if (typeof value === 'string') {
+      return { userEnteredValue: { stringValue: value } };
+    }
+    throw new Error('Unsupported cell value for ' + tab);
+  });
+
+  const spreadsheetId = getSpreadsheetId();
+  const metadata = await sheets.spreadsheets.get({
+    spreadsheetId,
+    fields: 'sheets(properties(sheetId,title))',
+  });
+  const sheetId = metadata.data.sheets?.find(
+    sheet => sheet.properties?.title === tab
+  )?.properties?.sheetId;
+  if (sheetId == null) {
+    throw new Error('Missing sheet: ' + tab);
+  }
+
+  // values.append discovers a logical table and can start in a later column.
+  // appendCells targets the physical sheet, always writing the row from A.
+  await sheets.spreadsheets.batchUpdate({
+    spreadsheetId,
     requestBody: {
-      values: [values],
+      requests: [{
+        appendCells: {
+          sheetId,
+          rows: [{ values: cells }],
+          fields: 'userEnteredValue',
+        },
+      }],
     },
   });
 }
