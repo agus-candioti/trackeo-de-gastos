@@ -1,5 +1,5 @@
 import { requestedProfile, matchesProfile, actor, Profile } from '../services/profiles';
-import { sheets } from '../repositories/googleSheets';
+import { sheets, appendRow } from '../repositories/googleSheets';
 import { app, HttpResponseInit } from '@azure/functions';
 import { randomUUID } from 'crypto';
 const fields=['id','payment_month','purchase_date','description','amount','currency','category','payment_method','owner','recurring_id','installment_id','notes','profile_id','created_by','updated_by'] as const;
@@ -34,7 +34,7 @@ app.http('expenses',{route:'expenses/{id?}',methods:['GET','POST','PUT','DELETE'
  let body:unknown;try{body=await req.json()}catch{return fail(400,'JSON inválido')}
  const data=parse(body,profile);if(!data)return fail(400,'Datos inválidos');
  const key=req.method==='POST'?randomUUID():id!;const values=[[key,...data,profile,req.method==='POST'?actor(req):rows[idx][13]??'',actor(req)]];
- if(req.method==='POST')await sheets.spreadsheets.values.append({spreadsheetId,range:'expenses!A1:O',valueInputOption:'RAW',insertDataOption:'INSERT_ROWS',requestBody:{values}});
+ if(req.method==='POST')await appendRow('expenses',values[0]);
  else await sheets.spreadsheets.values.update({spreadsheetId,range:`expenses!A${idx+2}:O${idx+2}`,valueInputOption:'RAW',requestBody:{values}});
  return {status:req.method==='POST'?201:200,jsonBody:{id:key}};
  }catch(e){ctx.error(e instanceof Error?e.message:'Expenses failed');return {status:503,jsonBody:{error:'No se pudo acceder a Google Sheets'}}}};
