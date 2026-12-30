@@ -14,7 +14,7 @@ const fake={
   spreadsheets:{
     values:{
       get:async({range})=>({data:{values:db[parseRange(range).name].map(r=>r.slice())}}),
-      append:async({range,requestBody})=>{db[parseRange(range).name].push(...requestBody.values.map(r=>r.slice()))},
+      append:async()=>{throw Error('Unsafe values.append must never be called')},
       update:async({range,requestBody})=>{const {name,i}=parseRange(range);db[name][i]=requestBody.values[0].slice()},
       clear:async({range})=>{const {name,i}=parseRange(range);db[name][i]=[]}
     },
@@ -27,8 +27,9 @@ const fake={
     }
   }
 };
-require.cache[repoPath]={id:repoPath,filename:repoPath,loaded:true,exports:{sheets:fake,readRows:async range=>db[parseRange(range).name].map(r=>r.slice())}};
 process.env.GOOGLE_SPREADSHEET_ID='fake';
+const repository=require(repoPath);
+repository.sheets=fake;
 for(const fn of ['expenses','plans','settings','shared','dashboard'])require('../dist/src/functions/'+fn);
 async function call(name,method,profile,body,params={},query={}){
   return handlers[name]({method,params,query:new URLSearchParams({...query,...(profile?{profile}:{})}),headers:new Headers(),json:async()=>body},{error:err=>console.error(err)});
@@ -66,4 +67,28 @@ test('Shared goal deposits and expenses validate balances and update the househo
  const r=await call('dashboard','GET','household');assert.ok(r.jsonBody.months);
  const m=r.jsonBody.months.find(m=>m.key==='2027-01');assert.equal(m.savings,160000);assert.equal(m.fromSavings,64000);
  assert.equal(m.available,m.income-m.total-m.savings);
+});
+
+test('Append writes a full row starting in A even when a shifted row exists; literal input is not a formula',async()=>{
+ const shifted=[...Array(12).fill(''),'previous-bad-id','2027-02','','Old shifted expense',10,'ARS','Extraordinario','Debito','Pauli','','','','pauli','local','local'];
+ db.expenses.push(shifted.slice());
+ const base={payment_month:'2027-02',purchase_date:'2027-02-01',description:'=1+1',amount:1234.56,currency:'ARS',category:'Extraordinario',payment_method:'Debito',owner:'Pauli',notes:'test'};
+ const added=await call('expenses','POST','pauli',base);assert.equal(added.status,201);
+ const raw=db.expenses.at(-1);
+ assert.equal(raw.length,15);assert.equal(raw[0],added.jsonBody.id);
+ assert.equal(raw[3],'=1+1');assert.equal(raw[4],1234.56);
+ assert.equal(raw[12],'pauli');assert.deepEqual(db.expenses.at(-2),shifted);
+ const result=await call('expenses','GET','pauli',null,{}, {month:'2027-02'});
+ assert.equal(result.jsonBody.expenses.length,1);assert.equal(result.jsonBody.expenses[0].id,added.jsonBody.id);
+ assert.equal((await call('expenses','DELETE','pauli',null,{id:added.jsonBody.id})).status,204);
+});
+test('Append guards the expected width and invalid cell values before mutating data',async()=>{
+ const before=db.expenses.length;
+ await assert.rejects(repository.appendRow('expenses',['not-a-full-row']),/Unexpected row width/);
+ await assert.rejects(repository.appendRow('expenses',Array(15).fill({bad:true})),/Unsupported cell value/);
+ assert.equal(db.expenses.length,before);
+});
+test('Installments also use appendCells and retain the correct profile column',async()=>{
+ const added=await call('plans','POST','pauli',{action:'create',description:'Compra',amount:1000,currency:'ARS',method:'Visa',owner:'Pauli',start:'2027-02',count:3},{kind:'installments'});
+ assert.equal(added.status,201);assert.equal(db.installments.at(-1).length,12);assert.equal(db.installments.at(-1)[0],added.jsonBody.id);assert.equal(db.installments.at(-1)[9],'pauli');
 });

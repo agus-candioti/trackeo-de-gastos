@@ -1,4 +1,4 @@
-import { sheets, readRows } from '../repositories/googleSheets';
+import { sheets, readRows, appendRow } from '../repositories/googleSheets';
 import { app, HttpResponseInit } from '@azure/functions';
 import { randomUUID } from 'crypto';
 import { requestedProfile, matchesProfile, actor, validMonth } from '../services/profiles';
@@ -16,7 +16,7 @@ app.http('settings',{route:'settings',methods:['GET','PUT'],authLevel:'anonymous
  const pos=rows.findIndex(r=>r[1]===b.month&&matchesProfile(r,5,profile));const spreadsheetId=process.env.GOOGLE_SPREADSHEET_ID;
  if(!spreadsheetId)throw Error('Missing spreadsheet ID');
  const values=[[pos<0?randomUUID():rows[pos][0],b.month,b.salary,profile==='agustin'?b.rate:'','projected',profile,b.salaryArs??0,pos<0?actor(req):rows[pos][7]??'',actor(req)]];
- if(pos<0)await sheets.spreadsheets.values.append({spreadsheetId,range:'income!A1:I',valueInputOption:'RAW',insertDataOption:'INSERT_ROWS',requestBody:{values}});
+ if(pos<0)await appendRow('income',values[0]);
  else await sheets.spreadsheets.values.update({spreadsheetId,range:`income!A${pos+2}:I${pos+2}`,valueInputOption:'RAW',requestBody:{values}});
  return {jsonBody:{ok:true}};
  }catch(e){ctx.error(e instanceof Error?e.message:'Settings failed');return {status:503,jsonBody:{error:'No se pudo guardar o leer la configuración'}}}};

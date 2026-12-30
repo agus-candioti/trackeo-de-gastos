@@ -1,6 +1,6 @@
 import { app, HttpResponseInit } from '@azure/functions';
 import { randomUUID } from 'crypto';
-import { sheets, readRows } from '../repositories/googleSheets';
+import { sheets, readRows, appendRow } from '../repositories/googleSheets';
 import { actor, isProfile, round, validAmount, validMonth } from '../services/profiles';
 import { goalBalance, goalFields, kinds, ledgerFields, validBalances } from '../services/savings';
 const fail=(status:number,error:string):HttpResponseInit=>({status,jsonBody:{error}});
@@ -44,7 +44,7 @@ app.http('shared',{route:'shared/{kind?}/{id?}',methods:['GET','POST','PUT','DEL
    if(!validBalances(goals,[...ledger.filter((_,i)=>i!==pos),row]))return fail(409,'La meta no tiene saldo suficiente en el mes indicado o en uno posterior');
  }
  const values=[row];
- if(req.method==='POST')await sheets.spreadsheets.values.append({spreadsheetId,range:`${tab}!A1:${end}`,valueInputOption:'RAW',insertDataOption:'INSERT_ROWS',requestBody:{values}});
+ if(req.method==='POST')await appendRow(tab,row);
  else await sheets.spreadsheets.values.update({spreadsheetId,range:`${tab}!A${pos+2}:${end}${pos+2}`,valueInputOption:'RAW',requestBody:{values}});
  return {status:req.method==='POST'?201:200,jsonBody:{id:key}};
  }catch(e){ctx.error(e instanceof Error?e.message:'Shared operation failed');return fail(503,'No se pudo acceder a Google Sheets. Verificá la migración.')}};
