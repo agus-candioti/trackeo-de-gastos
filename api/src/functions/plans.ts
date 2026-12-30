@@ -1,5 +1,5 @@
 import { requestedProfile, matchesProfile, actor } from '../services/profiles';
-import { sheets } from '../repositories/googleSheets';
+import { sheets, appendRow } from '../repositories/googleSheets';
 import { app, HttpResponseInit } from '@azure/functions';
 import { randomUUID } from 'crypto';
 const month=(v:unknown):v is string=>typeof v==='string'&&/^\d{4}-(0[1-9]|1[0-2])$/.test(v);
@@ -20,7 +20,7 @@ app.http('plans',{route:'plans/{kind}',methods:['GET','POST'],authLevel:'anonymo
  const lastActual=incomes.filter(r=>r[4]==='actual'&&matchesProfile(r,5,profile)).map(r=>String(r[1])).sort().pop()??'';
  const start=b.start;if(!month(start)||start<=lastActual)return fail(400,'Elegí un mes posterior al último mes real');
  const amount=b.amount;const validAmount=typeof amount==='number'&&Number.isFinite(amount)&&amount>0&&Math.round(amount*100)>0;
- const append=async(row:unknown[])=>sheets.spreadsheets.values.append({spreadsheetId,range:`${tab}!A1:${end}`,valueInputOption:'RAW',insertDataOption:'INSERT_ROWS',requestBody:{values:[row]}});
+ const append=(row:unknown[])=>appendRow(tab,row);
  if(b.action==='create'){
  if(!validAmount||typeof b.description!=='string'||!b.description.trim()||b.description.length>300||!['ARS','USD'].includes(String(b.currency))||!['Visa','Mastercard',...(recurring?['Debito']:[])].includes(String(b.method))||!(profile==='agustin'?['Agustin','Patricio']:['Pauli']).includes(String(b.owner)))return fail(400,'Datos inválidos');
  const id=randomUUID(),common=[id,b.description.trim(),Math.round(Number(amount)*100)/100,b.currency];
